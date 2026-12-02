@@ -27,6 +27,7 @@ jobs:
   update-lockfile:
     name: update
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -73,27 +74,25 @@ jobs:
             CREATED=1
           fi
 
-          # GITHUB_TOKEN 创建的 PR 不会自动触发 pull_request 工作流：GitHub 会把这批运行
-          # 挂成 action_required（等人工批准），PR 上因此看不到 check。用 approve 接口自动放行，
-          # PR 页面上就会出现真正的 CI 记录；万一没找到挂起的运行（行为有变），再用 dispatch 兜底。
+          # GITHUB_TOKEN 创建的 PR 不会自动触发 pull_request 工作流。
+          # 直接通过 workflow_dispatch 触发 CI，让 PR 上出现 check runs。
+          # 注意：不依赖 action_required → approve 路径（GitHub 行为不稳定，
+          # 2026-11-30 起已多次观察到该路径失效导致 PR 零 check run）。
           if [ "$CREATED" -eq 1 ]; then
-            APPROVED=0
-            for _ in $(seq 1 12); do   # 最多等 60 秒让那批运行出现
-              IDS=$(gh run list --branch "$BRANCH" --event pull_request --limit 5 \
-                      --json databaseId,conclusion \
-                      --jq '.[] | select(.conclusion == "action_required") | .databaseId')
-              if [ -n "$IDS" ]; then
-                for id in $IDS; do
-                  gh api -X POST "repos/${GITHUB_REPOSITORY}/actions/runs/${id}/approve" >/dev/null \
-                    && echo "已放行挂起的运行 $id"
-                done
-                APPROVED=1
-                break
+            CI_WORKFLOW="ci.yml"
+            echo "为新 PR 触发 CI（$CI_WORKFLOW @ $BRANCH）..."
+            if gh workflow run "$CI_WORKFLOW" --ref "$BRANCH"; then
+              echo "CI dispatch 已提交"
+              # 等待 GitHub 创建 run，然后验证
+              sleep 10
+              RUN_COUNT=$(gh run list --branch "$BRANCH" --workflow "$CI_WORKFLOW" --limit 3 --json databaseId --jq 'length' 2>/dev/null || echo "0")
+              if [ "$RUN_COUNT" -gt 0 ]; then
+                echo "确认已有 $RUN_COUNT 个 CI run"
+              else
+                echo "::warning::CI dispatch 已提交但尚未出现 run，请稍后在 PR 页面确认"
               fi
-              sleep 5
-            done
-            if [ "$APPROVED" -eq 0 ]; then
-              echo "没找到挂起的运行，改用 workflow_dispatch 兜底"
-              gh workflow run ci.yml --ref "$BRANCH" || true
+            else
+              echo "::error::CI dispatch 失败！"
+              gh pr comment "$PR_URL" --body "⚠️ 自动触发 CI 失败，请手动在 [Actions](../../actions/workflows/ci.yml) 页面选择 \`$BRANCH\` 分支运行 \`ci\` workflow。"
             fi
           fi
