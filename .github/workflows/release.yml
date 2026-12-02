@@ -12,6 +12,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: release-${{ github.event.inputs.version }}
+  cancel-in-progress: false
+
 env:
   BIN_NAME: openlist-rs
 
@@ -20,6 +24,7 @@ jobs:
   frontend:
     name: build frontend
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       # 第三方 Action 一律固定 commit SHA：按 tag/branch 引用时上游一次 push 就能
       # 换掉构建工具链（供应链攻击面）。升级走 Dependabot 的 PR 流程。
@@ -46,6 +51,7 @@ jobs:
     name: build (${{ matrix.artifact }})
     needs: frontend
     runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
