@@ -2,7 +2,18 @@ name: ci
 
 on:
   push:
+    branches: [master]
+    paths-ignore:
+      - 'web/package.json'
+      - 'web/package-lock.json'
+      - '*.md'
+      - 'LICENSE'
   pull_request:
+    paths-ignore:
+      - 'web/package.json'
+      - 'web/package-lock.json'
+      - '*.md'
+      - 'LICENSE'
   workflow_dispatch:
 
 env:
@@ -13,6 +24,7 @@ jobs:
   frontend:
     name: build frontend
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       # 第三方 Action 固定 commit SHA（供应链硬化，同 release.yml）
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -40,6 +52,7 @@ jobs:
     name: cargo check
     needs: frontend
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -64,6 +77,7 @@ jobs:
     name: cargo clippy
     needs: frontend
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -89,8 +103,8 @@ jobs:
   # 避免为一个检查再引入一条需要 pin SHA 的供应链。
   audit:
     name: cargo audit
-    needs: frontend
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -107,11 +121,12 @@ jobs:
       - name: cargo audit
         run: cargo audit --deny warnings
 
-  # Job 3:单元测试(驱动内的纯函数测试:m115 加密、时间解析等)
+  # Job 4:单元测试(驱动内的纯函数测试:m115 加密、时间解析等)
   test:
     name: cargo test
     needs: frontend
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
