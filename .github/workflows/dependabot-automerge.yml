@@ -23,6 +23,9 @@ jobs:
     # 只有 dependabot 的 PR 走这套；不是草稿
     if: github.actor == 'dependabot[bot]' && !github.event.pull_request.draft
     runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      CI_WORKFLOW: ci.yml
     steps:
       - name: 读依赖元数据（依赖名 / 升级级别 / 分组）
         id: meta
@@ -85,8 +88,12 @@ jobs:
             if [ "$total" -gt 0 ] && [ "$pending" -eq 0 ]; then
               gh pr merge "$PR_URL" --squash --delete-branch
               # GITHUB_TOKEN 造成的 push 不会触发 push 工作流，master 上会缺 CI 记录；
-              # 显式补一次 ci（ci.yml 带 workflow_dispatch），保持「master 必有绿」的约定。
-              gh workflow run ci.yml --ref master || true
+              # 显式补一次 ci（带 workflow_dispatch），保持「master 必有绿」的约定。
+              if gh workflow run "$CI_WORKFLOW" --ref master; then
+                echo "已 dispatch CI 到 master"
+              else
+                echo "::warning::CI dispatch 到 master 失败，请手动触发"
+              fi
               exit 0
             fi
             sleep 30
