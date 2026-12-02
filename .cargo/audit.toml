@@ -20,4 +20,14 @@ ignore = [
     # chrono_v0_4 feature）。
     # 待 russh-sftp 换掉 chrono 后应移除本条。
     "RUSTSEC-2026-0543",
+
+    # RUSTSEC-2026-0620「curve25519-dalek AVX-512 carry handling bug」：
+    # curve25519-dalek 5.0.0 在 AVX-512 后端存在进位处理缺陷，可能导致
+    # 非确定性标量乘法结果。依赖链：russh → ed25519-dalek → curve25519-dalek。
+    # 理由：
+    #   1. 无直接依赖——curve25519-dalek 是 russh 的传递依赖，本项目不直接调用
+    #   2. 上游无补丁——russh 最新版仍传递 5.0.0，ed25519-dalek 未升级
+    #   3. 攻击面受限——AVX-512 缺陷仅影响特定 x86_64 CPU，本仓库 ARM 构建目标不受影响
+    # 待 russh 或其依赖链更新 curve25519-dalek ≥5.1.0 后移除此条。
+    "RUSTSEC-2026-0620",
 ]
