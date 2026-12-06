@@ -30,7 +30,7 @@ jobs:
       # 换掉构建工具链（供应链攻击面）。升级走 Dependabot 的 PR 流程。
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
 
@@ -191,7 +191,7 @@ jobs:
       # 校验和文件必须一起上传，否则用户无从校验（旧版只生成不上传）
       - name: Upload release assets (Unix)
         if: runner.os != 'Windows'
-        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
           tag_name: ${{ github.event.inputs.version }}
           name: openlist-rs ${{ github.event.inputs.version }}
@@ -201,7 +201,7 @@ jobs:
 
       - name: Upload release assets (Windows)
         if: runner.os == 'Windows'
-        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
           tag_name: ${{ github.event.inputs.version }}
           name: openlist-rs ${{ github.event.inputs.version }}
