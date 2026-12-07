@@ -34,7 +34,7 @@ hmac = "0.13"
 sha2 = "0.11.3"
 # SSH/SFTP：russh 0.63（自带 keys 模块，不再需要 russh-keys / ssh-key 直接依赖）
 russh = "0.65"
-russh-sftp = "3"
+russh-sftp = "4"
 # 持久化：redb 嵌入式 KV 库（单文件），账号数据 AES-256-GCM 加密后落盘
 redb = "5"
 # 仅用于一次性迁移：redb 4 起移除了升级 API（打开旧格式库只报 UpgradeRequired），
