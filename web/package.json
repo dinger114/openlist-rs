@@ -8,12 +8,12 @@
     "build": "vite build"
   },
   "dependencies": {
-    "dompurify": "^3.5.1",
-    "marked": "^18.4.2",
-    "vue": "^3.5.47"
+    "dompurify": "^3.5.2",
+    "marked": "^18.4.4",
+    "vue": "^3.5.48"
   },
   "devDependencies": {
-    "@vitejs/plugin-vue": "^6.1.1",
-    "vite": "^8.4.4"
+    "@vitejs/plugin-vue": "^6.1.2",
+    "vite": "^8.4.6"
   }
 }
